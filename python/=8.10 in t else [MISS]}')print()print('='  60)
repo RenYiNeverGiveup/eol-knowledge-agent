@@ -1,0 +1,4 @@
+  File "<string>", line 54
+    print(f'    {k}: {[RESIDUE] if k in s else [OK]
+                     ^
+SyntaxError: '{' was never closed

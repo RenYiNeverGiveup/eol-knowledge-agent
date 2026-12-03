@@ -1,0 +1,91 @@
+/**
+ * 豆包风格 CSS 变量（浅色 + 深色双主题）
+ * 颜色规范参考 doubao.com/chat/
+ */
+
+:root,
+[data-theme='light'] {
+  --bg: #ffffff;
+  --bg-elevated: #f7f8fa;
+  --sidebar-bg: #f7f8fa;
+  --topbar-bg: rgba(255, 255, 255, 0.85);
+  --input-bg: #ffffff;
+
+  --text: #1f2329;
+  --text-muted: #646a73;
+  --text-hint: #8f959e;
+  --text-inverse: #ffffff;
+
+  --border: #e5e6eb;
+  --border-strong: #c9cdd4;
+
+  --accent: #3d6bf0;
+  --accent-hover: #4e72ff;
+  --accent-soft: rgba(61, 107, 240, 0.12);
+  --accent-glow: rgba(61, 107, 240, 0.3);
+
+  --user-bubble: #ebf5ff;
+  --user-bubble-border: rgba(61, 107, 240, 0.2);
+
+  --hover-bg: #f2f3f5;
+  --active-bg: #e8f0fe;
+  --active-border: #3d6bf0;
+
+  --danger: #f54a45;
+  --success: #00b42a;
+  --warning: #ff7d00;
+
+  --code-bg: #f7f8fa;
+  --code-text: #1f2329;
+  --inline-code-bg: #f2f3f5;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.12);
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+
+  --sidebar-width: 260px;
+  --sidebar-collapsed-width: 64px;
+  --topbar-height: 56px;
+  --content-max-width: 800px;
+  --input-max-width: 820px;
+}
+
+[data-theme='dark'] {
+  --bg: #1a1a1f;
+  --bg-elevated: #16161b;
+  --sidebar-bg: #16161b;
+  --topbar-bg: rgba(26, 26, 31, 0.85);
+  --input-bg: #232328;
+
+  --text: #e8eaed;
+  --text-muted: #9aa0a6;
+  --text-hint: #6f7277;
+  --text-inverse: #1a1a1f;
+
+  --border: #2a2a30;
+  --border-strong: #3a3a42;
+
+  --accent: #4e72ff;
+  --accent-hover: #6183ff;
+  --accent-soft: rgba(78, 114, 255, 0.18);
+  --accent-glow: rgba(78, 114, 255, 0.35);
+
+  --user-bubble: rgba(78, 114, 255, 0.18);
+  --user-bubble-border: rgba(78, 114, 255, 0.35);
+
+  --hover-bg: #232328;
+  --active-bg: rgba(78, 114, 255, 0.15);
+  --active-border: #4e72ff;
+
+  --code-bg: #1e1e22;
+  --code-text: #e8eaed;
+  --inline-code-bg: #2a2a30;
+
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.5);
+}

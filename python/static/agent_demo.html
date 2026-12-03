@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>eol-knowledge-agent · 统一 Agentic 演示</title>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+  :root {
+    --bg: #fafbfc; --card: #fff; --border: #e1e4e8; --text: #24292e; --muted: #6a737d;
+    --blue: #2185d0; --green: #28a745; --orange: #f6a623; --purple: #8250df; --red: #d73a49;
+    --tag-bg: #f6f8fa; --code-bg: #f6f8fa;
+    --kb-color: #2185d0; --react-color: #8250df; --plan-color: #f6a623;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0; height: 100vh; line-height: 1.55; }
+
+  /* ============== 顶部状态栏 ============== */
+  .topbar { background: linear-gradient(135deg, #2185d0, #1a6fb8); color: white; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .topbar h1 { margin: 0; font-size: 16px; font-weight: 600; }
+  .topbar .meta { font-size: 12px; opacity: 0.9; }
+  .topbar-stats { display: flex; gap: 14px; font-size: 12px; }
+  .topbar-stats span { background: rgba(255,255,255,0.15); padding: 3px 10px; border-radius: 12px; }
+  .topbar-stats b { font-weight: 600; }
+
+  /* ============== 主布局 ============== */
+  .main { display: grid; grid-template-columns: 220px 1fr 360px; height: calc(100vh - 48px); }
+  @media (max-width: 1200px) { .main { grid-template-columns: 180px 1fr 320px; } }
+  @media (max-width: 900px)  { .main { grid-template-columns: 1fr; grid-template-rows: 1fr; } .sidebar, .tool-panel { display: none; } }
+
+  /* ============== 左侧：会话信息 ============== */
+  .sidebar { background: var(--card); border-right: 1px solid var(--border); padding: 12px; overflow-y: auto; }
+  .sidebar h3 { font-size: 12px; color: var(--muted); text-transform: uppercase; margin: 12px 0 6px; letter-spacing: 0.5px; }
+  .sidebar h3:first-child { margin-top: 0; }
+  .stat-row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 12px; }
+  .stat-row b { color: var(--text); }
+  .thread-input { width: 100%; padding: 6px; border: 1px solid var(--border); border-radius: 4px; font-size: 12px; margin-top: 4px; }
+  .btn { padding: 6px 12px; border-radius: 4px; border: 1px solid var(--border); background: var(--card); cursor: pointer; font-size: 12px; font-weight: 600; }
+  .btn-primary { background: var(--blue); color: white; border-color: var(--blue); }
+  .btn-primary:hover { background: #1a6fb8; }
+  .btn-primary:disabled { background: var(--muted); border-color: var(--muted); cursor: not-allowed; }
+  .btn-sm { padding: 3px 8px; font-size: 11px; }
+  .btn-danger { color: var(--red); border-color: var(--red); }
+  .btn-danger:hover { background: var(--red); color: white; }
+  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+
+  /* ============== 中间：聊天区 ============== */
+  .chat-area { display: flex; flex-direction: column; background: var(--bg); }
+  .messages { flex: 1; overflow-y: auto; padding: 16px; }
+  .msg { margin-bottom: 12px; padding: 10px 14px; border-radius: 8px; border-left: 3px solid var(--border); max-width: 85%; }
+  .msg.user { background: #ddf4ff; border-left-color: var(--blue); margin-left: auto; }
+  .msg.assistant { background: var(--card); border-left-color: var(--green); }
+  .msg.assistant.kb_rag { border-left-color: var(--kb-color); border-left-width: 4px; }
+  .msg.assistant.react { border-left-color: var(--react-color); border-left-width: 4px; }
+  .msg.assistant.plan_execute { border-left-color: var(--plan-color); border-left-width: 4px; }
+  .msg.system { background: var(--tag-bg); border-left-color: var(--muted); font-size: 12px; color: var(--muted); text-align: center; }
+  .msg .role { font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; }
+  .msg .mode-badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 10px; font-weight: 700; }
+  .mode-badge.kb_rag { background: #e1f0ff; color: var(--kb-color); }
+  .mode-badge.react { background: #f3e8ff; color: var(--react-color); }
+  .mode-badge.plan_execute { background: #fff4e1; color: var(--plan-color); }
+  .msg .content { font-size: 14px; word-break: break-word; }
+  .msg .meta-line { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* 步骤折叠 */
+  details.step { margin: 8px 0; padding: 8px 12px; background: #f3e8ff; border-left: 3px solid var(--purple); border-radius: 0 4px 4px 0; }
+  details.step summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--purple); }
+  details.step .body { margin-top: 6px; font-size: 12px; }
+  .field { margin: 4px 0; }
+  .field b { color: var(--text); }
+
+  /* 输入框 */
+  .input-area { background: var(--card); border-top: 1px solid var(--border); padding: 12px 16px; }
+  .input-row { display: flex; gap: 8px; }
+  #chat-input { flex: 1; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-family: inherit; font-size: 14px; resize: none; min-height: 44px; max-height: 120px; }
+  #chat-input:focus { outline: none; border-color: var(--blue); }
+  #chat-send { padding: 0 20px; }
+
+  /* 快捷示例 */
+  .quick-examples { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .quick-example { padding: 3px 10px; background: var(--tag-bg); border: 1px solid var(--border); border-radius: 12px; font-size: 11px; cursor: pointer; color: var(--muted); }
+  .quick-example:hover { background: #ddf4ff; color: var(--blue); border-color: var(--blue); }
+
+  /* ============== 右侧：工具管理 ============== */
+  .tool-panel { background: var(--card); border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+  .tool-panel-header { padding: 12px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .tool-panel-header h3 { margin: 0; font-size: 13px; color: var(--text); }
+  .tool-list { flex: 1; overflow-y: auto; padding: 8px 12px; }
+  .tool-card { padding: 8px 10px; margin-bottom: 6px; background: var(--tag-bg); border: 1px solid var(--border); border-radius: 6px; font-size: 12px; }
+  .tool-card.custom { background: #fff8f5; border-color: var(--orange); }
+  .tool-card .name { font-weight: 600; color: var(--orange); font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .tool-card:not(.custom) .name { color: var(--blue); }
+  .tool-card .desc { color: var(--muted); font-size: 11px; margin-top: 3px; line-height: 1.4; }
+  .tool-card .actions { display: flex; gap: 4px; margin-top: 4px; }
+  .tool-badge { display: inline-block; font-size: 9px; padding: 1px 5px; border-radius: 8px; background: var(--muted); color: white; }
+
+  /* 添加工具表单 */
+  .add-tool-section { border-top: 1px solid var(--border); padding: 12px; background: #fefefe; max-height: 50%; overflow-y: auto; }
+  .add-tool-section h4 { margin: 0 0 8px 0; font-size: 12px; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
+  .form-row { margin-bottom: 8px; }
+  .form-row label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
+  .form-row input, .form-row textarea { width: 100%; padding: 6px; border: 1px solid var(--border); border-radius: 4px; font-size: 12px; font-family: inherit; }
+  .form-row textarea { font-family: SFMono-Regular, Menlo, monospace; min-height: 100px; }
+  .form-row input:focus, .form-row textarea:focus { outline: none; border-color: var(--blue); }
+  .form-actions { display: flex; gap: 6px; }
+  .form-status { font-size: 11px; padding: 4px 6px; border-radius: 4px; margin-top: 6px; display: none; }
+  .form-status.ok { background: #dcffe4; color: var(--green); display: block; }
+  .form-status.err { background: #ffeef0; color: var(--red); display: block; }
+
+  pre { background: var(--code-bg); padding: 8px; border-radius: 4px; overflow-x: auto; font-size: 12px; margin: 4px 0; }
+  code { font-family: SFMono-Regular, Menlo, monospace; font-size: 12px; }
+
+  .empty { color: var(--muted); font-style: italic; text-align: center; padding: 20px 0; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <h1>🤖 eol-knowledge-agent · 统一 Agentic 演示</h1>
+    <div class="meta">单聊天框 · 后端 Router 自动选择 RAG / ReAct / Plan-Execute · 支持动态添加工具</div>
+  </div>
+  <div class="topbar-stats">
+    <span>📦 已注册工具：<b id="stat-tools">-</b></span>
+    <span>🧠 会话记忆：<b id="stat-mem">0</b> 条</span>
+    <span>🤖 模式：<b id="stat-mode">Auto</b></span>
+  </div>
+</div>
+
+<div class="main">
+  <!-- ============ 左侧：会话信息 ============ -->
+  <div class="sidebar">
+    <h3>会话控制</h3>
+    <label style="font-size:11px; color:var(--muted);">Thread ID</label>
+    <input id="thread-id" class="thread-input" placeholder="留空自动生成" />
+    <div class="btn-row">
+      <button class="btn btn-sm" id="btn-new-thread">新建会话</button>
+      <button class="btn btn-sm btn-danger" id="btn-clear-thread">清空记忆</button>
+    </div>
+
+    <h3>上下文状态</h3>
+    <div class="stat-row"><span>短期记忆</span><b id="stat-short">0</b></div>
+    <div class="stat-row"><span>Token 上限</span><b id="stat-tokens">4000</b></div>
+    <div class="stat-row"><span>User ID</span><b>1</b></div>
+
+    <h3>路由策略</h3>
+    <div style="font-size:11px; color:var(--muted); line-height:1.5;">
+      • 默认 → <b style="color:var(--kb-color)">RAG</b><br>
+      • 含「帮我/计算」 → <b style="color:var(--react-color)">ReAct</b><br>
+      • 含「步骤/首先」 → <b style="color:var(--plan-color)">Plan-Execute</b>
+    </div>
+  </div>
+
+  <!-- ============ 中间：聊天区 ============ -->
+  <div class="chat-area">
+    <div class="messages" id="messages">
+      <div class="empty">👋 你好！试试输入：<br><br>
+        • 「查一下北京今天的天气」<br>
+        • 「帮我算一下 365 * 24」<br>
+        • 「规划一下季度总结：先查数据，再分析，最后生成PPT大纲」
+      </div>
+    </div>
+    <div class="input-area">
+      <div class="quick-examples">
+        <span class="quick-example" data-q="帮我算一下 365 * 24">📊 算 365*24</span>
+        <span class="quick-example" data-q="查一下北京今天的天气">🌤️ 北京天气</span>
+        <span class="quick-example" data-q="现在几点了？">⏰ 当前时间</span>
+        <span class="quick-example" data-q="规划季度汇报：先查数据，再分析，最后生成PPT大纲">📋 多步规划</span>
+        <span class="quick-example" data-q="eol-knowledge-agent 是什么">📚 知识库问答</span>
+      </div>
+      <div class="input-row">
+        <textarea id="chat-input" placeholder="输入问题，后端 Router 自动选择 ReAct / Plan-Execute / RAG..." rows="2"></textarea>
+        <button class="btn btn-primary" id="chat-send">发送 ↵</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 右侧：工具管理 ============ -->
+  <div class="tool-panel">
+    <div class="tool-panel-header">
+      <h3>📦 工具管理 <span class="tool-badge" id="tool-count">0</span></h3>
+      <button class="btn btn-sm" id="btn-refresh-tools">刷新</button>
+    </div>
+    <div class="tool-list" id="tool-list">
+      <div class="empty">加载中...</div>
+    </div>
+
+    <div class="add-tool-section">
+      <h4>
+        <span>➕ 添加自定义工具</span>
+        <span style="font-size:10px; color:var(--muted); font-weight:400;">AST 校验</span>
+      </h4>
+      <div class="form-row">
+        <label>工具名称（英文/数字/下划线）</label>
+        <input id="tool-name" placeholder="my_tool" />
+      </div>
+      <div class="form-row">
+        <label>描述（喂给 LLM 让其判断何时调用）</label>
+        <input id="tool-desc" placeholder="一句话说清楚这个工具的功能" />
+      </div>
+      <div class="form-row">
+        <label>Python 代码（必须 async def，函数名=name）</label>
+        <textarea id="tool-code" placeholder="async def my_tool(x: str) -> dict:&#10;    &quot;&quot;&quot;工具描述。&#10;&#10;    Args:&#10;        x: 参数说明&#10;    &quot;&quot;&quot;&#10;    return {'echo': x}"></textarea>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-sm" id="btn-preview-tool">🔍 预览校验</button>
+        <button class="btn btn-sm btn-primary" id="btn-register-tool">✅ 注册工具</button>
+      </div>
+      <div class="form-status" id="form-status"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ============ 全局状态 ============
+  const state = {
+    threadId: localStorage.getItem('kb_thread_id') || '',
+    sending: false,
+  };
+
+  // ============ 工具函数 ============
+  function escapeHtml(s) {
+    if (s == null) return '';
+    return String(s).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function genThreadId() {
+    return 't-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+  }
+
+  function setFormStatus(msg, ok) {
+    const el = document.getElementById('form-status');
+    el.textContent = msg;
+    el.className = 'form-status ' + (ok ? 'ok' : 'err');
+  }
+
+  // ============ 消息渲染 ============
+  function appendUserMsg(box, content) {
+    const div = document.createElement('div');
+    div.className = 'msg user';
+    div.innerHTML = `<div class="role">YOU</div><div class="content">${escapeHtml(content)}</div>`;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function appendAssistantMsg(box, data) {
+    const div = document.createElement('div');
+    const mode = data.agent_mode || 'kb_rag';
+    div.className = 'msg assistant ' + mode;
+
+    const modeName = { kb_rag: 'RAG', react: 'ReAct', plan_execute: 'Plan-Execute' }[mode] || mode;
+    const badge = mode !== 'kb_rag' ? `<span class="mode-badge ${mode}">⚡ ${modeName}</span>` : `<span class="mode-badge kb_rag">📚 ${modeName}</span>`;
+
+    let html = `<div class="role">ASSISTANT ${badge}</div>`;
+    html += `<div class="content">${escapeHtml(data.final_answer || '')}</div>`;
+
+    // ReAct/Plan-Execute 的中间步骤
+    const steps = data.history || [];
+    if (steps.length > 0) {
+      html += `<details class="step" open style="background:#f6f8fa; border-left-color:var(--muted); margin-top:8px;"><summary>🔍 执行轨迹（${steps.length} 步 · ${(data.visited_actions || []).length} 次工具调用）</summary><div class="body">`;
+      steps.forEach(s => {
+        const obsText = s.observation == null ? '' :
+          (typeof s.observation === 'string' ? s.observation : JSON.stringify(s.observation, null, 2));
+        html += `<div style="margin:6px 0; padding:6px; background:white; border-radius:4px; border-left:2px solid var(--purple);">`;
+        html += `<b>Step ${s.step || '?'}</b> · ${s.action_name || 'reasoning'}<br>`;
+        html += `<span style="color:var(--muted);">Thought:</span> ${escapeHtml(s.thought || '')}<br>`;
+        if (s.action_name) {
+          html += `<span style="color:var(--muted);">Action:</span> <code>${escapeHtml(s.action_name)}(${escapeHtml(JSON.stringify(s.action_args || {}))})</code><br>`;
+        }
+        if (obsText) {
+          html += `<span style="color:var(--muted);">Observation:</span><pre style="max-height:80px;">${escapeHtml(obsText.slice(0, 500))}</pre>`;
+        }
+        if (s.error) html += `<span style="color:var(--red);">Error: ${escapeHtml(s.error)}</span>`;
+        html += `</div>`;
+      });
+      html += `</div></details>`;
+    }
+
+    // 工具调用汇总
+    if ((data.visited_actions || []).length > 0) {
+      const counts = {};
+      data.visited_actions.forEach(a => { counts[a] = (counts[a] || 0) + 1; });
+      html += `<div style="margin-top:6px; padding:4px 8px; background:#fff8f5; border-left:3px solid var(--orange); border-radius:0 4px 4px 0; font-size:11px;">`;
+      html += `🔧 调用：` + Object.entries(counts).map(([k, v]) => `<code>${k} × ${v}</code>`).join(' · ');
+      html += `</div>`;
+    }
+
+    html += `<div class="meta-line">⏱ ${data.duration_ms || 0} ms · 步数 ${data.total_steps || 0}</div>`;
+
+    div.innerHTML = html;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function appendSystemMsg(box, content, isErr = false) {
+    const div = document.createElement('div');
+    div.className = 'msg system';
+    if (isErr) div.style.color = 'var(--red)';
+    div.innerHTML = escapeHtml(content);
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  // ============ 聊天发送 ============
+  async function sendMessage() {
+    const input = document.getElementById('chat-input');
+    const query = input.value.trim();
+    if (!query || state.sending) return;
+
+    state.sending = true;
+    const btn = document.getElementById('chat-send');
+    btn.disabled = true;
+
+    const box = document.getElementById('messages');
+    // 移除空状态
+    const empty = box.querySelector('.empty');
+    if (empty) empty.remove();
+
+    appendUserMsg(box, query);
+    const loadingId = 'loading-' + Date.now();
+    appendSystemMsg(box, '⏳ 思考中...');
+
+    // 确保有 thread_id
+    if (!state.threadId) {
+      state.threadId = genThreadId();
+      document.getElementById('thread-id').value = state.threadId;
+      localStorage.setItem('kb_thread_id', state.threadId);
+    }
+
+    input.value = '';
+
+    try {
+      const resp = await fetch('/agent/chat', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          user_id: 1,
+          query,
+          thread_id: state.threadId,
+        })
+      });
+      const data = await resp.json();
+
+      // 移除 loading
+      const loading = box.querySelector('.msg.system:last-child');
+      if (loading && loading.textContent.includes('思考中')) loading.remove();
+
+      if (!resp.ok) {
+        appendSystemMsg(box, '❌ 错误：' + (data.detail || resp.statusText), true);
+      } else {
+        appendAssistantMsg(box, data);
+        // 更新顶部统计
+        document.getElementById('stat-mode').textContent = {
+          kb_rag: '📚 RAG', react: '⚡ ReAct', plan_execute: '📋 Plan-Execute'
+        }[data.agent_mode] || data.agent_mode;
+        refreshState();
+      }
+    } catch (e) {
+      appendSystemMsg(box, '❌ 网络错误：' + e.message, true);
+    } finally {
+      state.sending = false;
+      btn.disabled = false;
+      input.focus();
+    }
+  }
+
+  // ============ 工具管理 ============
+  async function refreshTools() {
+    try {
+      const resp = await fetch('/agent/tools/list');
+      const data = await resp.json();
+      const customResp = await fetch('/agent/tools/custom');
+      const customData = await customResp.json();
+      const customNames = new Set(customData.custom_tools || []);
+
+      const list = document.getElementById('tool-list');
+      list.innerHTML = '';
+
+      (data.tools || []).forEach(t => {
+        const fn = t.function || t;
+        const isCustom = customNames.has(fn.name);
+        const card = document.createElement('div');
+        card.className = 'tool-card' + (isCustom ? ' custom' : '');
+        card.innerHTML = `
+          <div class="name">
+            <span>${isCustom ? '🛠️' : '⚙️'} ${escapeHtml(fn.name)} ${isCustom ? '<span class="tool-badge" style="background:var(--orange);">USER</span>' : ''}</span>
+          </div>
+          <div class="desc">${escapeHtml(fn.description || '')}</div>
+          <div class="actions">
+            <button class="btn btn-sm" onclick="testTool('${escapeHtml(fn.name)}')">🧪 测试</button>
+            ${isCustom ? `<button class="btn btn-sm btn-danger" onclick="deleteTool('${escapeHtml(fn.name)}')">🗑 删除</button>` : ''}
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      document.getElementById('tool-count').textContent = (data.tools || []).length;
+      document.getElementById('stat-tools').textContent = (data.tools || []).length;
+    } catch (e) {
+      document.getElementById('tool-list').innerHTML = '<div class="empty" style="color:var(--red);">加载失败：' + escapeHtml(e.message) + '</div>';
+    }
+  }
+
+  async function testTool(name) {
+    // 默认测试参数（仅用于演示）
+    const args = prompt(`测试工具 "${name}"，输入参数 JSON（留空用 {}）：`, '{}');
+    if (args === null) return;
+    let parsed;
+    try {
+      parsed = JSON.parse(args || '{}');
+    } catch (e) {
+      alert('JSON 解析失败：' + e.message);
+      return;
+    }
+    try {
+      const resp = await fetch('/agent/tools/call', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, arguments: parsed })
+      });
+      const data = await resp.json();
+      alert(`工具 ${name} 返回：\n\n` + JSON.stringify(data, null, 2));
+    } catch (e) {
+      alert('调用失败：' + e.message);
+    }
+  }
+
+  async function deleteTool(name) {
+    if (!confirm(`确认删除自定义工具 "${name}"？`)) return;
+    try {
+      const resp = await fetch('/agent/tools/custom/' + encodeURIComponent(name), { method: 'DELETE' });
+      const data = await resp.json();
+      if (resp.ok) {
+        setFormStatus(`✓ 已删除 ${name}`, true);
+        refreshTools();
+      } else {
+        setFormStatus('✗ ' + (data.detail || '删除失败'), false);
+      }
+    } catch (e) {
+      setFormStatus('✗ 网络错误：' + e.message, false);
+    }
+  }
+
+  async function previewTool() {
+    const name = document.getElementById('tool-name').value.trim();
+    const desc = document.getElementById('tool-desc').value.trim();
+    const code = document.getElementById('tool-code').value;
+    if (!code || code.length < 10) {
+      setFormStatus('✗ 请填写代码（至少 10 字符）', false);
+      return;
+    }
+    try {
+      const resp = await fetch('/agent/tools/preview', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name || 'preview_tool', description: desc || 'preview', code })
+      });
+      const data = await resp.json();
+      if (data.ok) {
+        setFormStatus(`✓ AST 校验通过！函数 ${data.function_name}，参数 ${data.parameters.length} 个`, true);
+      } else {
+        setFormStatus('✗ ' + data.error, false);
+      }
+    } catch (e) {
+      setFormStatus('✗ 网络错误：' + e.message, false);
+    }
+  }
+
+  async function registerTool() {
+    const name = document.getElementById('tool-name').value.trim();
+    const desc = document.getElementById('tool-desc').value.trim();
+    const code = document.getElementById('tool-code').value;
+
+    if (!name.match(/^[a-zA-Z_][a-zA-Z0-9_]*$/)) {
+      setFormStatus('✗ 名称格式错误（必须字母/下划线开头，只能含字母数字下划线）', false);
+      return;
+    }
+    if (!desc) {
+      setFormStatus('✗ 请填写描述', false);
+      return;
+    }
+    if (!code || code.length < 10) {
+      setFormStatus('✗ 请填写代码', false);
+      return;
+    }
+
+    try {
+      const resp = await fetch('/agent/tools/custom', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, description: desc, code })
+      });
+      const data = await resp.json();
+      if (resp.ok && data.ok) {
+        setFormStatus(`✓ 注册成功！工具 ${data.name} 已上线，当前共 ${data.total_tools} 个工具`, true);
+        document.getElementById('tool-name').value = '';
+        document.getElementById('tool-desc').value = '';
+        document.getElementById('tool-code').value = '';
+        refreshTools();
+      } else {
+        setFormStatus('✗ ' + (data.detail || '注册失败'), false);
+      }
+    } catch (e) {
+      setFormStatus('✗ 网络错误：' + e.message, false);
+    }
+  }
+
+  // ============ 会话状态 ============
+  async function refreshState() {
+    if (!state.threadId) return;
+    try {
+      const resp = await fetch('/agent/state/' + encodeURIComponent(state.threadId));
+      const data = await resp.json();
+      document.getElementById('stat-short').textContent = data.short_term_count || 0;
+      document.getElementById('stat-mem').textContent = data.short_term_count || 0;
+      document.getElementById('stat-tokens').textContent = data.window_max_tokens || 4000;
+    } catch (e) {
+      // 忽略
+    }
+  }
+
+  async function clearThread() {
+    if (!state.threadId) {
+      alert('当前无会话');
+      return;
+    }
+    if (!confirm('清空当前会话的短期记忆？')) return;
+    // 后端没有 delete state 接口，前端直接换新 thread
+    state.threadId = genThreadId();
+    document.getElementById('thread-id').value = state.threadId;
+    localStorage.setItem('kb_thread_id', state.threadId);
+    document.getElementById('messages').innerHTML = '<div class="empty">已新建会话 #' + state.threadId + '</div>';
+    refreshState();
+  }
+
+  // ============ 事件绑定 ============
+  document.getElementById('chat-send').addEventListener('click', sendMessage);
+  document.getElementById('chat-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  document.querySelectorAll('.quick-example').forEach(el => {
+    el.addEventListener('click', () => {
+      document.getElementById('chat-input').value = el.dataset.q;
+      sendMessage();
+    });
+  });
+
+  document.getElementById('thread-id').addEventListener('change', e => {
+    state.threadId = e.target.value.trim();
+    localStorage.setItem('kb_thread_id', state.threadId);
+    refreshState();
+  });
+  document.getElementById('btn-new-thread').addEventListener('click', () => {
+    state.threadId = genThreadId();
+    document.getElementById('thread-id').value = state.threadId;
+    localStorage.setItem('kb_thread_id', state.threadId);
+    document.getElementById('messages').innerHTML = '<div class="empty">已新建会话 #' + state.threadId + '</div>';
+    refreshState();
+  });
+  document.getElementById('btn-clear-thread').addEventListener('click', clearThread);
+
+  document.getElementById('btn-refresh-tools').addEventListener('click', refreshTools);
+  document.getElementById('btn-preview-tool').addEventListener('click', previewTool);
+  document.getElementById('btn-register-tool').addEventListener('click', registerTool);
+
+  // ============ 启动 ============
+  document.getElementById('thread-id').value = state.threadId || (state.threadId = genThreadId(), localStorage.setItem('kb_thread_id', state.threadId), state.threadId);
+  refreshTools();
+  refreshState();
+  setInterval(refreshState, 5000);  // 每 5s 刷新状态
+</script>
+</body>
+</html>

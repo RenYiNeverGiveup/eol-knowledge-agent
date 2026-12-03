@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="a8b85256-7b1d-4c89-af6e-9b2441d0deef" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/../.claude/settings.local.json" beforeDir="false" afterPath="$PROJECT_DIR$/../.claude/settings.local.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/java/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/java/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/python/pyproject.toml" beforeDir="false" afterPath="$PROJECT_DIR$/python/pyproject.toml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/python/src/eol_kb/config/settings.py" beforeDir="false" afterPath="$PROJECT_DIR$/python/src/eol_kb/config/settings.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/python/src/eol_kb/indexer/bm25_retriever.py" beforeDir="false" afterPath="$PROJECT_DIR$/python/src/eol_kb/indexer/bm25_retriever.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/python/src/eol_kb/indexer/milvus_hybrid_retriever.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/python/src/eol_kb/indexer/milvus_vector_store.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/python/src/eol_kb/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/python/src/eol_kb/main.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/python/src/eol_kb/sync/document_sync_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/python/src/eol_kb/sync/document_sync_service.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/python/src/eol_knowledge_agent.egg-info/PKG-INFO" beforeDir="false" afterPath="$PROJECT_DIR$/python/src/eol_knowledge_agent.egg-info/PKG-INFO" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/python/src/eol_knowledge_agent.egg-info/SOURCES.txt" beforeDir="false" afterPath="$PROJECT_DIR$/python/src/eol_knowledge_agent.egg-info/SOURCES.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/python/src/eol_knowledge_agent.egg-info/dependency_links.txt" beforeDir="false" afterPath="$PROJECT_DIR$/python/src/eol_knowledge_agent.egg-info/dependency_links.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/python/src/eol_knowledge_agent.egg-info/requires.txt" beforeDir="false" afterPath="$PROJECT_DIR$/python/src/eol_knowledge_agent.egg-info/requires.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/python/src/eol_knowledge_agent.egg-info/top_level.txt" beforeDir="false" afterPath="$PROJECT_DIR$/python/src/eol_knowledge_agent.egg-info/top_level.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/python/tests/test_rrf_fusion.py" beforeDir="false" afterPath="$PROJECT_DIR$/python/tests/test_rrf_fusion.py" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="ComposerSettings">
+    <execution />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
+  </component>
+  <component name="MavenImportPreferences">
+    <option name="generalSettings">
+      <MavenGeneralSettings>
+        <option name="localRepository" value="D:\repository" />
+        <option name="mavenHome" value="$PROJECT_DIR$/../../../../Program Files/apache-maven-3.5.4-new" />
+        <option name="useMavenConfig" value="true" />
+        <option name="userSettingsFile" value="D:\Program Files\apache-maven-3.5.4-new\conf\settings_jj_update.xml" />
+      </MavenGeneralSettings>
+    </option>
+  </component>
+  <component name="ProjectId" id="3JUCH7DtiqwsIWaNHzoFIWjtAjT" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Downloaded.Files.Path.Enabled": "false",
+    "Repository.Attach.Annotations": "false",
+    "Repository.Attach.JavaDocs": "false",
+    "Repository.Attach.Sources": "false",
+    "RunOnceActivity.OpenProjectViewOnStart": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "WebServerToolWindowFactoryState": "false",
+    "jdk.selected.JAVA_MODULE": "17",
+    "last_opened_file_path": "D:/ideaProjects/eol/resume/eol-knowledge-agent/java",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "project.structure.last.edited": "Modules",
+    "project.structure.proportion": "0.15",
+    "project.structure.side.proportion": "0.2",
+    "settings.editor.selected.configurable": "MavenSettings",
+    "spring.configuration.checksum": "91fe43814eaba3aa41eb3743caa5183d",
+    "vue.rearranger.settings.migration": "true"
+  }
+}]]></component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="a8b85256-7b1d-4c89-af6e-9b2441d0deef" name="Changes" comment="" />
+      <created>1789706171774</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1789706171774</updated>
+      <workItem from="1789706174286" duration="792000" />
+      <workItem from="1790045122184" duration="593000" />
+      <workItem from="1793078148737" duration="473000" />
+      <workItem from="1793078630832" duration="442000" />
+      <workItem from="1793079958228" duration="1454000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+</project>

@@ -1,0 +1,39 @@
+Metadata-Version: 2.4
+Name: eol-knowledge-agent
+Version: 0.1.0
+Summary: 企业内部知识库 Agent · LangGraph Python 实现
+Requires-Python: >=3.11
+Requires-Dist: fastapi>=0.110
+Requires-Dist: uvicorn[standard]>=0.29
+Requires-Dist: pydantic>=2.6
+Requires-Dist: pydantic-settings>=2.2
+Requires-Dist: httpx>=0.27
+Requires-Dist: langgraph>=0.2
+Requires-Dist: langchain>=0.2
+Requires-Dist: langchain-openai>=0.1
+Requires-Dist: elasticsearch>=8.10
+Requires-Dist: rank-bm25>=0.2
+Requires-Dist: jieba>=0.42
+Requires-Dist: redis>=5.0
+Requires-Dist: alibabacloud-dingtalk>=2.0
+Requires-Dist: alibabacloud-tea-openapi>=0.3
+Requires-Dist: pymupdf>=1.24
+Requires-Dist: pdfplumber>=0.10
+Requires-Dist: openpyxl>=3.1
+Requires-Dist: python-docx>=1.1
+Requires-Dist: python-pptx>=0.6
+Requires-Dist: Pillow>=10.0
+Requires-Dist: pytesseract>=0.3
+Requires-Dist: transformers>=4.40
+Requires-Dist: torch>=2.1
+Requires-Dist: numpy>=1.24
+Requires-Dist: aiomysql>=0.2
+Requires-Dist: apscheduler>=3.10
+Requires-Dist: tiktoken>=0.5
+Requires-Dist: httpx>=0.27
+Requires-Dist: tenacity>=8.2
+Requires-Dist: pyyaml>=6.0
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0; extra == "dev"
+Requires-Dist: pytest-asyncio>=0.23; extra == "dev"
+Requires-Dist: httpx>=0.27; extra == "dev"
